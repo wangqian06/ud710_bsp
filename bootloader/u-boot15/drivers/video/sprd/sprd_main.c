@@ -189,6 +189,7 @@ void lcd_enable(void)
 	lcd_set_flush_dcache(TRUE);
 	lcd_sync();
 #endif
+	printf("\n\n\n\n\n\n");//防止被屏幕圆角挡住
 	pr_info("start flip\n");
 	logo_flip();
 }

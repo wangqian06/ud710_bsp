@@ -516,17 +516,17 @@ void secboot_init(char *partition_name)
 		while(ret);
 	}
 
-#if defined (CONFIG_SANSA_SECBOOT)
+#if defined (CONFIG_SANSA_SECBOOT)//不执行
 	sansa_calc_hbk();
 #endif
 #ifdef CONFIG_VBOOT_V2
 	/*malloc one memory to vbmeta image buffer use. ok? 2KB*/
 	debugf("gd->verify_base:0x%x, KERNEL_ADR:0x%x. \n", gd->verify_base, KERNEL_ADR);
-	vboot_secure_process_prepare();
-	vboot_secure_process_init(partition_name, gd->verify_base, gd->vbmeta_img_base, NULL, process_flag);
+	vboot_secure_process_prepare();//获取了uboot的key到一个全局变量g_sprd_vboot_key
+	vboot_secure_process_init(partition_name, gd->verify_base, gd->vbmeta_img_base, NULL, process_flag);//获得很多分区版本号，传递给tos
 #endif
 #ifdef CONFIG_SPRD_SECBOOT
-#ifdef CONFIG_NONTRUSTY_ANTIROLLBACK
+#ifdef CONFIG_NONTRUSTY_ANTIROLLBACK//不执行
 	ret = sprd_get_imgversion(0, &rpmb_version);
 	if(!ret) {
 		debug("read rpmb version: %d,ret = %d\n", rpmb_version,ret);
@@ -1049,12 +1049,12 @@ void vboot_secure_process_flow(char *partition_name)
 void vboot_secure_process_prepare(void)
 {
 	unsigned char sprd_vboot_key[SPRD_RSA4096PUBK_HASHLEN];
-	sprd_get_vboot_key(UBOOT_START, sprd_vboot_key, GET_FROM_RAM);
+	sprd_get_vboot_key(UBOOT_START, sprd_vboot_key, GET_FROM_RAM);//获得内存中的uboot的hash
 
 #ifdef CONFIG_VBOOT_DUMP
 	dumpHex("vboot pubk", sprd_vboot_key, SPRD_RSA4096PUBK_HASHLEN);
 #endif
-	avb_ops_set_vboot_key(sprd_vboot_key, sizeof(sprd_vboot_key));
+	avb_ops_set_vboot_key(sprd_vboot_key, sizeof(sprd_vboot_key));//保存uboot的key到一个全局变量g_sprd_vboot_key里
 }
 
 

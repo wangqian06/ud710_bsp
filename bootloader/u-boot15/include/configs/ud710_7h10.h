@@ -164,7 +164,7 @@
 #endif
 
 /* Initial environment variables */
-#define CONFIG_BOOTCOMMAND			"cboot normal"
+#define CONFIG_BOOTCOMMAND			"bootmenu"
 #define CONFIG_BOOTDELAY		0
 #define	CONFIG_EXTRA_ENV_SETTINGS				"mtdparts=" MTDPARTS_DEFAULT "\0"
 
@@ -219,6 +219,14 @@
 #define EMMC_SECTOR_SIZE 512
 /*UFS config*/
 #define CONFIG_UFS
+
+/*get flash type during uboot downloading*/
+#define CONFIG_SEND_STORAGE_TYPE
+
+#if defined(CONFIG_UFS) && defined(CONFIG_MMC)
+#define CONFIG_UFS_BOOTDEVICE	"androidboot.boot_devices=soc/soc:ap-apb/71900000.ufs"
+#define CONFIG_EMMC_BOOTDEVICE	"androidboot.boot_devices=soc/soc:ap-apb/71400000.sdio"
+#endif
 
 /*file system config*/
 #define CONFIG_FAT_WRITE

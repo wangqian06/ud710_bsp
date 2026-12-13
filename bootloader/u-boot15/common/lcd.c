@@ -218,6 +218,16 @@ int drv_lcd_init(void)
 	return (rc == 0) ? 1 : rc;
 }
 
+
+/* Called for every console write once attached (see common/console.c) */
+void lcd_console_echo(const char *s)
+{
+	if (!lcd_is_enabled || s == NULL)
+		return;
+
+	lcd_puts(s);
+}
+
 void lcd_clear(void)
 {
 	int bg_color;
@@ -365,6 +375,11 @@ int lcd_getbgcolor(void)
 int lcd_getbpix(void)
 {
 	return panel_info.vl_bpix;
+}
+
+void *lcd_get_fb_base(void)
+{
+	return lcd_base;
 }
 
 #ifdef CONFIG_LCD_LOGO

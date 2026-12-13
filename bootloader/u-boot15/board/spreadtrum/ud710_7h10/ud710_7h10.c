@@ -155,6 +155,7 @@ int board_late_init(void)
 	debugf("CHG init OK!\n");
 #endif
 	board_keypad_init();
+	setenv("bootcmd", "bootmenu");
 	return 0;
 }
 

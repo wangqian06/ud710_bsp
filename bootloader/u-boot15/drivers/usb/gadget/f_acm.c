@@ -22,6 +22,8 @@
 #include <linux/types.h>
 #include <linux/usb/gadget.h>
 
+extern int usb_port_open;
+
 
 #define GFP_ATOMIC ((gfp_t) 0)
 
@@ -356,6 +358,8 @@ static int acm_setup(struct usb_function *f, const struct usb_ctrlrequest *ctrl)
 		 * that bit, we should return to that no-flow state.
 		 */
 		acm->port_handshake_bits = w_value;
+		/* DTR asserted means the host opened the serial port */
+		usb_port_open = (w_value & 0x1) ? 1 : 0;
 		break;
 
 	default:
@@ -418,7 +422,21 @@ static int acm_set_alt(struct usb_function *f, unsigned intf, unsigned alt)
 				acm->hs.in, acm->fs.in);
 		acm->port.out_desc = ep_choose(cdev->gadget,
 				acm->hs.out, acm->fs.out);
-		gserial_connect(&acm->port, acm->port_num);
+		/* assign endpoint descriptors, otherwise usb_ep_enable()
+		 * in gserial_connect() is called with a NULL descriptor and
+		 * the bulk endpoints are never enabled.
+		 */
+		if (!acm->port.in->desc || !acm->port.out->desc) {
+			if (config_ep_by_speed(cdev->gadget, f, acm->port.in) ||
+			    config_ep_by_speed(cdev->gadget, f, acm->port.out)) {
+				acm->port.in->desc = NULL;
+				acm->port.out->desc = NULL;
+				return -EINVAL;
+			}
+		}
+		result = gserial_connect(&acm->port, acm->port_num);
+		if (result < 0)
+			return result;
 
 	} else
 		return -EINVAL;

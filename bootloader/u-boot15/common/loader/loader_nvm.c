@@ -1632,14 +1632,18 @@ void vlx_nand_boot(char *kernel_pname, int backlight_set, int lcd_enable)
 #if defined (CONFIG_SECBOOT)
 	/***secboot only 3 steps***/
 	/***secboot 1st step***/
-	secboot_init(partition);
+	printf("[BOOT] secboot_init start\n");
+	secboot_init(partition);//这里获取了uboot的key！！！
+	printf("[BOOT] secboot_init done\n");
 
 	/***secboot 2nd step***/
 	/*set v-boot binding data eg:lock status*/
 	loader_binding_data_set();
 	pass_pubkey_to_tos();
 
+	printf("[BOOT] vboot_flow start\n");
 	vboot_secure_process_flow(partition);
+	printf("[BOOT] vboot_flow done\n");
 #endif
 #endif
 
@@ -1685,7 +1689,7 @@ extern unsigned int g_charger_mode;
 #endif
 
 #if defined (CONFIG_SECBOOT)
-		secboot_secure_process_flow(partition,0,0,(char *)gd->verify_base);
+		secboot_secure_process_flow(partition,0,0,(char *)gd->verify_base);//这里会校验uboot
 		//things to do refer to verify ret
 		take_action_with_vbootret();
 

@@ -15,6 +15,8 @@
 #include <exports.h>
 #include <environment.h>
 
+extern void lcd_console_echo(const char *s);
+
 DECLARE_GLOBAL_DATA_PTR;
 
 #ifdef CONFIG_SPRD_LOG
@@ -516,6 +518,8 @@ void puts(const char *s)
 	if (gd->flags & GD_FLG_DEVINIT) {
 		/* Send to the standard output */
 		fputs(stdout, s);
+		/* Mirror the same text on the LCD text console */
+		lcd_console_echo(s);
 	} else {
 		/* Send directly to the handler */
 		pre_console_puts(s);
